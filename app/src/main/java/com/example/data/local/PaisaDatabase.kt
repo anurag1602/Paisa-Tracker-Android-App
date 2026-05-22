@@ -9,7 +9,7 @@ import com.example.data.local.entity.ImpulseItemEntity
 
 @Database(
     entities = [ExpenseEntity::class, ImpulseItemEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class PaisaDatabase : RoomDatabase() {

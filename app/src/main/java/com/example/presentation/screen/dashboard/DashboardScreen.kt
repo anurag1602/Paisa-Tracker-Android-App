@@ -265,7 +265,7 @@ fun DashboardScreen(
         if (showBottomSheet) {
             AddExpenseBottomSheet(
                 onDismiss = { showBottomSheet = false },
-                onAddExpense = { title, amt, cat, date, mood, splits, recurring, recDay ->
+                onAddExpense = { title, amt, cat, date, mood, splits, recurring, recDay, isCash ->
                     viewModel.logExpense(
                         title = title,
                         amount = amt,
@@ -275,7 +275,8 @@ fun DashboardScreen(
                         receiptPath = null,
                         isRecurring = recurring,
                         recurringDay = recDay,
-                        splits = splits
+                        splits = splits,
+                        isCash = isCash
                     )
                     showBottomSheet = false
                 }
@@ -376,7 +377,8 @@ fun AddExpenseBottomSheet(
         mood: SpendingMood?,
         splits: Int,
         isRecurring: Boolean,
-        recurringDay: Int?
+        recurringDay: Int?,
+        isCash: Boolean
     ) -> Unit
 ) {
     val context = LocalContext.current
@@ -386,6 +388,8 @@ fun AddExpenseBottomSheet(
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var selectedMood by remember { mutableStateOf<SpendingMood?>(null) }
     
+    var isCash by remember { mutableStateOf(false) }
+
     // Splitting states
     var splitWithOthers by remember { mutableStateOf(false) }
     var splitCount by remember { mutableIntStateOf(1) }
@@ -464,6 +468,75 @@ fun AddExpenseBottomSheet(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
+
+            // Payment Interface Segmented Switch
+            Text(
+                text = "PAYMENT INTERFACE SOURCE",
+                style = MaterialTheme.typography.labelSmall,
+                color = PaisaColors.TextSecondary
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Bank/UPI
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (!isCash) PaisaColors.Cyan.copy(alpha = 0.15f) else PaisaColors.BackgroundCard2)
+                        .clickable { isCash = false }
+                        .border(
+                            width = 1.dp,
+                            color = if (!isCash) PaisaColors.Cyan else PaisaColors.BorderSubtle,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("⚡", fontSize = 14.sp)
+                        Text(
+                            text = "BANK / UPI",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (!isCash) Color.White else PaisaColors.TextSecondary,
+                            fontWeight = if (!isCash) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+                }
+
+                // CASH
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (isCash) PaisaColors.Amber.copy(alpha = 0.15f) else PaisaColors.BackgroundCard2)
+                        .clickable { isCash = true }
+                        .border(
+                            width = 1.dp,
+                            color = if (isCash) PaisaColors.Amber else PaisaColors.BorderSubtle,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("💵", fontSize = 14.sp)
+                        Text(
+                            text = "HARD CASH",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isCash) Color.White else PaisaColors.TextSecondary,
+                            fontWeight = if (isCash) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+                }
+            }
 
             OutlinedTextField(
                 value = title,
@@ -656,7 +729,8 @@ fun AddExpenseBottomSheet(
                         selectedMood,
                         if (splitWithOthers) splitCount else 1,
                         isRecurring,
-                        if (isRecurring) selectedDate.dayOfMonth else null
+                        if (isRecurring) selectedDate.dayOfMonth else null,
+                        isCash
                     )
                 },
                 modifier = Modifier

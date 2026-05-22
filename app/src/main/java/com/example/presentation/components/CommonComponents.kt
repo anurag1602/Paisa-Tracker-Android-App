@@ -251,14 +251,49 @@ fun BudgetProgressBar(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Spent ₹${CurrencyFormatter.formatCompact(summary.totalSpent)}",
+                    text = "Bank Spent: ₹${CurrencyFormatter.formatCompact(summary.totalSpent)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = PaisaColors.TextMuted
                 )
                 Text(
-                    text = "Left ₹${CurrencyFormatter.formatCompact(summary.remaining)}",
+                    text = "Bank Left: ₹${CurrencyFormatter.formatCompact(summary.remaining)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = PaisaColors.TextSecondary
+                )
+            }
+        }
+
+        // Beautiful Cash spent badge indicator row
+        if (summary.totalCashSpent > 0.0) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(PaisaColors.Amber.copy(alpha = 0.08f))
+                    .border(1.dp, PaisaColors.Amber.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                    .padding(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text("💵", fontSize = 12.sp)
+                    Text(
+                        text = "Separate Pocket Cash Spent",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PaisaColors.Amber,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Text(
+                    text = "₹${CurrencyFormatter.format(summary.totalCashSpent)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PaisaColors.Amber,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                 )
             }
         }
@@ -413,6 +448,37 @@ fun ExpenseListItem(
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                             color = PaisaColors.TextSecondary
                         )
+
+                        // ⚡ UPI OR 💵 CASH Badge
+                        if (expense.isCash) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(PaisaColors.Amber.copy(alpha = 0.15f))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            ) {
+                                Text(
+                                    text = "💵 CASH",
+                                    fontSize = 9.sp,
+                                    color = PaisaColors.Amber,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(PaisaColors.Cyan.copy(alpha = 0.15f))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            ) {
+                                Text(
+                                    text = "⚡ UPI/BANK",
+                                    fontSize = 9.sp,
+                                    color = PaisaColors.Cyan,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
 
                         expense.mood?.let { mood ->
                             val moodEmoji = when (mood) {

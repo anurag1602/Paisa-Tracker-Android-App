@@ -80,6 +80,10 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao) : ExpenseReposit
         return expenseDao.getRecurringExpenses().map { it.toDomain() }
     }
 
+    override suspend fun deleteAllExpenses() {
+        expenseDao.deleteAllExpenses()
+    }
+
     private fun ExpenseEntity.toDomain(): Expense {
         return Expense(
             id = id,
@@ -94,7 +98,8 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao) : ExpenseReposit
             recurringDayOfMonth = recurringDayOfMonth,
             splitCount = splitCount,
             upiRef = upiRef,
-            createdAt = Instant.ofEpochMilli(createdAt)
+            createdAt = Instant.ofEpochMilli(createdAt),
+            isCash = isCash == 1
         )
     }
 
@@ -113,7 +118,8 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao) : ExpenseReposit
             splitCount = splitCount,
             upiRef = upiRef,
             monthKey = date.toString().substring(0, 7), // "YYYY-MM"
-            createdAt = createdAt.toEpochMilli()
+            createdAt = createdAt.toEpochMilli(),
+            isCash = if (isCash) 1 else 0
         )
     }
 }

@@ -18,6 +18,9 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Upload
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -64,6 +67,23 @@ fun SettingsScreen(
         if (state.dataCleared) {
             Toast.makeText(context, "All memory repositories destroyed.", Toast.LENGTH_SHORT).show()
             onNavigateToLogin()
+        }
+    }
+
+    val selectJsonLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importExpensesFromJson(
+                context = context,
+                uri = uri,
+                onSuccess = { count ->
+                    Toast.makeText(context, "Successfully migrated $count expenses!", Toast.LENGTH_LONG).show()
+                },
+                onError = { error ->
+                    Toast.makeText(context, "Migration Error: $error", Toast.LENGTH_LONG).show()
+                }
+            )
         }
     }
 
@@ -417,6 +437,58 @@ fun SettingsScreen(
                                 Icon(Icons.Default.Share, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
                                 Text(
                                     text = "GENERATE CSV ARCHIVE",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = Color.Black
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // JSON Import block for web app migrations
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = PaisaColors.BackgroundCard),
+                    border = CardStroke(1.dp, PaisaColors.BorderSubtle)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Default.Upload, contentDescription = null, tint = accentColor)
+                            Text(
+                                text = "IMPORT WEB EXPENSES",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PaisaColors.TextSecondary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Text(
+                            text = "Migrate your expenses from the web app instantly. Select a exported JSON file containing expense lists.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PaisaColors.TextMuted,
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+
+                        Button(
+                            onClick = { selectJsonLauncher.launch("application/json") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                            colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Upload, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                                Text(
+                                    text = "CHOOSE JSON EXPORT FILE",
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = Color.Black
                                 )

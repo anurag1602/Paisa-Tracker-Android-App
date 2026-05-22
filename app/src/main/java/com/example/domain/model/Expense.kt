@@ -16,7 +16,8 @@ data class Expense(
     val recurringDayOfMonth: Int? = null,
     val splitCount: Int = 1,           // 1 = not split
     val upiRef: String? = null,        // from SMS import
-    val createdAt: Instant
+    val createdAt: Instant,
+    val isCash: Boolean = false       // Added for Cash tracking
 )
 
 enum class ExpenseCategory(val emoji: String, val colour: Long) {

@@ -146,7 +146,8 @@ class DashboardViewModel(
         receiptPath: String?,
         isRecurring: Boolean = false,
         recurringDay: Int? = null,
-        splits: Int = 1
+        splits: Int = 1,
+        isCash: Boolean = false
     ) {
         viewModelScope.launch {
             val actualAmount = if (splits > 1) amount / splits else amount
@@ -162,7 +163,8 @@ class DashboardViewModel(
                 isRecurring = isRecurring,
                 recurringDayOfMonth = recurringDay,
                 splitCount = splits,
-                createdAt = Instant.now()
+                createdAt = Instant.now(),
+                isCash = isCash
             )
             expenseRepository.insertExpense(expense)
             

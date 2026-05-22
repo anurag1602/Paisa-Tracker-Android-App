@@ -22,5 +22,6 @@ data class ExpenseEntity(
     val splitCount: Int = 1,
     val upiRef: String? = null,
     val monthKey: String,              // Format: "YYYY-MM"
-    val createdAt: Long                 // Timestamps
+    val createdAt: Long,                // Timestamps
+    val isCash: Int = 0                 // Added for Cash tracking
 )

@@ -16,8 +16,14 @@ class GetBudgetSummaryUseCase(
         val expensesFlow = expenseRepository.getExpensesByMonth(monthKey)
 
         return combine(budgetFlow, expensesFlow) { budget, expenses ->
-            val totalSpent = expenses.sumOf { it.amount }
-            val expenseCount = expenses.size
+            val bankExpenses = expenses.filter { !it.isCash }
+            val cashExpenses = expenses.filter { it.isCash }
+
+            val totalSpent = bankExpenses.sumOf { it.amount }
+            val totalCashSpent = cashExpenses.sumOf { it.amount }
+
+            val expenseCount = bankExpenses.size
+            val cashExpenseCount = cashExpenses.size
 
             val today = LocalDate.now()
             val dayOfMonth = today.dayOfMonth
@@ -29,7 +35,9 @@ class GetBudgetSummaryUseCase(
             BudgetSummary(
                 salary = budget,
                 totalSpent = totalSpent,
+                totalCashSpent = totalCashSpent,
                 expenseCount = expenseCount,
+                cashExpenseCount = cashExpenseCount,
                 dailyBurnRate = dailyBurnRate,
                 projectedMonthEnd = projectedMonthEnd,
                 noSpendStreak = streak,

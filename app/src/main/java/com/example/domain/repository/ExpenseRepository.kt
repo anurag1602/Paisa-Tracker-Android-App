@@ -18,4 +18,5 @@ interface ExpenseRepository {
     fun getLast6MonthsTotals(): Flow<List<Double>>
     fun getLast6MonthsTotalsWithNames(): Flow<List<Pair<String, Double>>>
     suspend fun getRecurringExpenses(): List<Expense>
+    suspend fun deleteAllExpenses()
 }

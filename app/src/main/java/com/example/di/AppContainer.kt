@@ -12,6 +12,12 @@ import com.example.domain.usecase.GetBudgetSummaryUseCase
 import com.example.domain.usecase.GetNoSpendStreakUseCase
 import com.example.domain.usecase.GetOracleMessageUseCase
 
+val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE expenses ADD COLUMN isCash INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 class AppContainer(private val context: Context) {
 
     val database: PaisaDatabase by lazy {
@@ -20,6 +26,7 @@ class AppContainer(private val context: Context) {
             PaisaDatabase::class.java,
             "paisa_tracker_db"
         )
+        .addMigrations(MIGRATION_1_2)
         .fallbackToDestructiveMigration()
         .build()
     }

@@ -51,4 +51,7 @@ interface ExpenseDao {
 
     @Query("SELECT * FROM expenses WHERE isRecurring = 1")
     suspend fun getRecurringExpenses(): List<ExpenseEntity>
+
+    @Query("DELETE FROM expenses")
+    suspend fun deleteAllExpenses()
 }
